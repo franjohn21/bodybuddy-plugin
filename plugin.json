@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "bodybuddy",
+  "version": "1.0.0",
+  "description": "Daily accountability coach for health: see your day, commit to something, check it off, log meals, and save plans. BodyBuddy texts you to make sure it happens.",
+  "author": {
+    "name": "BodyBuddy HQ, Inc.",
+    "email": "support@bodybuddy.app",
+    "url": "https://bodybuddy.app"
+  },
+  "homepage": "https://bodybuddy.app",
+  "repository": "https://github.com/franjohn21/bodybuddy-plugin",
+  "license": "MIT",
+  "keywords": ["accountability", "health", "fitness", "nutrition", "habits", "coach"]
+}
