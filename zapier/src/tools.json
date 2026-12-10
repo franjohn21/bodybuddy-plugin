@@ -1,0 +1,406 @@
+[
+  {
+    "name": "get_today",
+    "title": "Today in BodyBuddy",
+    "description": "Use this when the person asks what they committed to today, what they have logged, how their day is going, or before helping them plan the rest of their day. Returns today's plans and commitments with their status, what they have logged, calories and protein against their targets, and their streak.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Today's date where the member is, YYYY-MM-DD"
+        },
+        "timezone": {
+          "type": "string"
+        },
+        "planned": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "what": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "description": "food, exercise, goal, activity, sleep or general"
+              },
+              "committed": {
+                "type": "boolean",
+                "description": "True when the member promised this to BodyBuddy"
+              },
+              "by": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Time they said they would have it done, HH:MM"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "done",
+                  "swapped",
+                  "partly done",
+                  "missed",
+                  "rest day"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "what",
+              "kind",
+              "committed",
+              "by",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "description": "What the member said they would do today"
+        },
+        "logged": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "what": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "calories": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "proteinGrams": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "what",
+              "kind",
+              "calories",
+              "proteinGrams"
+            ],
+            "additionalProperties": false
+          },
+          "description": "What the member has told BodyBuddy they did today"
+        },
+        "nutrition": {
+          "type": "object",
+          "properties": {
+            "calories": {
+              "type": "number"
+            },
+            "proteinGrams": {
+              "type": "number"
+            },
+            "calorieTarget": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "proteinTargetGrams": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "calories",
+            "proteinGrams",
+            "calorieTarget",
+            "proteinTargetGrams"
+          ],
+          "additionalProperties": false
+        },
+        "streakDays": {
+          "type": "number",
+          "description": "Days in a row the member has kept up"
+        }
+      },
+      "required": [
+        "date",
+        "timezone",
+        "planned",
+        "logged",
+        "nutrition",
+        "streakDays"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "title": "Today in BodyBuddy",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "commit_to",
+    "title": "Commit to something in BodyBuddy",
+    "description": "Use this when the person says they will do something today or tomorrow and wants to be held to it, for example after you have worked out a routine together. Saves it as a commitment in BodyBuddy, which checks in with them about it by text.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "What they will do, in their words"
+        },
+        "when": {
+          "type": "string",
+          "enum": [
+            "today",
+            "tomorrow"
+          ],
+          "default": "today"
+        },
+        "by": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "The time they will have it done by, HH:MM on a 24 hour clock"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "food",
+            "exercise",
+            "sleep",
+            "general"
+          ],
+          "default": "general"
+        }
+      },
+      "required": [
+        "what"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "what",
+        "date",
+        "by"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "title": "Commit to something in BodyBuddy",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "mark_done",
+    "title": "Mark something done in BodyBuddy",
+    "description": "Use this when the person says they did something they had planned or committed to. Marks it done in BodyBuddy. Call get_today first to find the id of the planned item.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The id of the planned item, from get_today"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "id",
+        "done"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "title": "Mark something done in BodyBuddy",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "log_meal",
+    "title": "Log a meal in BodyBuddy",
+    "description": "Use this when the person says they ate or drank something and wants it logged. Saves the meal to today in BodyBuddy with an estimate of its calories and protein, and returns what was saved.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "The meal as the person described it"
+        },
+        "meal": {
+          "type": "string",
+          "enum": [
+            "breakfast",
+            "lunch",
+            "dinner",
+            "snack"
+          ]
+        },
+        "portion": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "How much, if they said: \"a large bowl\""
+        }
+      },
+      "required": [
+        "what",
+        "meal"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "what": {
+          "type": "string"
+        },
+        "calories": {
+          "type": "number"
+        },
+        "proteinGrams": {
+          "type": "number"
+        },
+        "carbsGrams": {
+          "type": "number"
+        },
+        "fatGrams": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "what",
+        "calories",
+        "proteinGrams",
+        "carbsGrams",
+        "fatGrams"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "title": "Log a meal in BodyBuddy",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "save_plan",
+    "title": "Save a plan to BodyBuddy",
+    "description": "Use this when the person has a routine, a program or a meal rotation they want to follow, for example one you just wrote together, and asks BodyBuddy to hold them to it. Send the whole thing as text. BodyBuddy sets it up, texts it to them, and checks in on it every day.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "description": "The whole routine, program or meal rotation as text, with every day and detail"
+        }
+      },
+      "required": [
+        "plan"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "saved": {
+          "type": "boolean",
+          "const": true
+        },
+        "next": {
+          "type": "string",
+          "description": "What happens now, to tell the person"
+        }
+      },
+      "required": [
+        "saved",
+        "next"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "annotations": {
+      "title": "Save a plan to BodyBuddy",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  }
+]
